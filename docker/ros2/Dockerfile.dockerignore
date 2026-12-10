@@ -1,0 +1,14 @@
+# Build context = the repository root; data, weights, outputs and fetched code stay out of the image.
+.git
+data
+ckpt
+results
+results_*
+assets
+third_party/CLoSeR
+configs/datasets.local.yaml
+docker/ros2/config
+docker/ros2/out
+**/__pycache__
+**/*.egg-info
+**/*.log

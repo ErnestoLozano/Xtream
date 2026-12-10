@@ -19,14 +19,10 @@ streams and the frozen foundation model's feed-forward poses, it estimates
     ``|v0|`` from all pairs (``_v0_from_vel_scale``);
 
 and integrates the IMU from frame 0 with them into the target trajectory
-``{"p", "q", "v0", "g_rel"}`` (frame-0-relative, metric). The ``gt`` preset swaps
-in GT gravity, GT v0 and GT biases where the dataset has them (EuRoC) — see
-``vi3.init.presets``.
+``{"p", "q", "v0", "g_rel"}`` (frame-0-relative, metric). No ground truth enters.
 
 Biases are FIXED — set once by the init (plain tensors, never trained), so the
-targets are static. Frame-0 gravity has three sources (``init_g_source``):
-``geocalib`` (``estimate_gravity_from_image``), ``imu`` (closed-form accelerometer
-attitude, ``estimate_gravity_in_frame0``) and ``gt_r0``.
+targets are static.
 """
 
 import math

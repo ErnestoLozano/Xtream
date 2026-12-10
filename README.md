@@ -2,6 +2,9 @@
 
 **[Paper](https://arxiv.org/abs/2611.31757)** · **[Project Page](https://ernestolozano.github.io/xtream/)**
 
+> **This branch:** Xtream as a ROS2 Jazzy node in Docker, live on your robot or bags: [ROS2](#ros2), and
+> [`xtream/ros2/README.md`](xtream/ros2/README.md) for the details.
+
 <p align="center">
   <img src="assets/loops_christchurch03.gif" width="49%" alt="Loop closures as the camera re-enters the Christ Church dining hall"/>
   <img src="assets/map_kitti00.gif" width="49%" alt="The final map of KITTI sequence 00"/>
@@ -21,6 +24,24 @@ predicts every view; an explicit graph joins its predictions into one consistent
   metric depth model on each window's keyframes in monocular mode (uncalibrated: DA3 predicts the intrinsics).
 - **Reconstruction** (`xtream/reconstruction`): `base` reuses the front end's own window passes (no extra network pass);
   `cond` adds DA3 passes conditioned on the back end's live poses, one scale per pass.
+
+## ROS2
+
+Xtream also runs live on camera (+ IMU) topics as a ROS2 Jazzy node in a Docker image:
+
+```bash
+docker build -f docker/ros2/Dockerfile -t xtream-ros2 .
+docker compose -f docker/ros2/compose.yaml run --rm xtream \
+    ros2 launch xtream/ros2/xtream.launch.py mode:=mono image:=/camera/image_raw out_dir:=/out frames_dir:=/out/frames
+```
+
+- **Monocular** needs no calibration.
+- **Mono-inertial** takes Kalibr's calibration files and rectified images.
+- **Outputs:** the trajectory, TF (`map → odom → camera`, or your `base_link`) and the map as point clouds.
+- **Real time:** every image by default (`stride:=1`); if your GPU can't keep up with the camera, increase the stride
+  (e.g. `stride:=2` or `3`) to run in real time.
+
+Modes, calibration, frames and latency: [`xtream/ros2/README.md`](xtream/ros2/README.md).
 
 ## Install
 
@@ -118,7 +139,7 @@ python scripts/run.py --mode mono --dataset custom --seq my_video --map cond --p
 ```
 
 Images are spaced at `fps` (30, in `configs/datasets.yaml`) unless a `times.txt` gives one stamp per image [s]; an
-optional `gt.txt` (TUM camera poses) enables `evaluate.py`. A ROS 2 bag becomes such a folder with `rosbags`
+optional `gt.txt` (TUM camera poses) enables `evaluate.py`. A ROS2 bag becomes such a folder with `rosbags`
 (installed): its camera topic's images in `images/`, their header stamps in `times.txt`. For other data, e.g. with an
 IMU, `xtream/data/custom.py` is a short example of a loader: write one returning a `Sequence` (`xtream/data/base.py`),
 add it to `DATASETS` in `xtream/data/__init__.py` and to `configs/datasets.yaml`.
@@ -129,7 +150,9 @@ add it to `DATASETS` in `xtream/data/__init__.py` and to `configs/datasets.yaml`
 configs/           mono.yaml, mono_inertial.yaml, datasets.yaml
 scripts/           download_data.py, download_checkpoints.py, prepare_data.py, run.py, export_map.py, evaluate.py
 xtream/
-  pipeline.py      the streaming loop on one sequence
+  pipeline.py      one sequence through the streaming loop, and the run's outputs
+  live/            the streaming loop on live input (frames and IMU as they arrive)
+  ros2/            the ROS2 node, its launch file, the RViz configuration
   frontend/        DA3 passes, covisibility retrieval, loop detection, the monocular metric prior
   backend/         the explicit graph and its feed
   init/            VI3's GT-free visual-inertial init (gravity, gyro bias, metric scale)
@@ -137,6 +160,7 @@ xtream/
   data/            dataset loaders (`custom`: your own images), undistortion, VBR frame stamps
   eval/            trajectory scores, top-view plot
 third_party/       Depth-Anything-3, GeoCalib (vendored); CLoSeR (loop detection, fetched)
+docker/ros2/       the ROS2 image (Dockerfile, compose.yaml)
 assets/            README animations (Oxford Spires christchurch03, KITTI 00)
 ```
 

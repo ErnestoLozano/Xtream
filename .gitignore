@@ -21,6 +21,13 @@ venv/
 # local dataset paths
 configs/datasets.local.yaml
 
+# docker/ros2/compose.yaml's local folders (calibration in, frames and results out): kept empty in the repository,
+# so they exist as yours, not created by Docker as root's
+/docker/ros2/config/*
+/docker/ros2/out/*
+!/docker/ros2/config/.gitkeep
+!/docker/ros2/out/.gitkeep
+
 # editors / OS
 .vscode/
 .idea/

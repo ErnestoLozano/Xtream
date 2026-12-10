@@ -1,0 +1,26 @@
+# The ROS 2 image (Python 3.12, ROS 2 Jazzy): requirements.txt's versions, minus open3d (no Python 3.12 wheel of
+# 0.18; only the map export's cloud files need it) and the dataset tools' (download, bags). torch/torchvision come
+# from the CUDA 12.8 index (Dockerfile).
+numpy==1.26.4            # = Ubuntu 24.04's python3-numpy, which rclpy is built against
+scipy==1.15.3
+opencv-python-headless==4.11.0.86
+Pillow==11.3.0
+PyYAML==6.0.3
+matplotlib==3.10.8
+pandas==2.3.3
+gtsam==4.3a0
+pypose==0.9.5
+kornia==0.8.2
+kornia_rs==0.1.10
+evo==1.37.0
+huggingface_hub==1.14.0
+safetensors==0.7.0
+einops==0.8.2
+omegaconf==2.3.0
+addict==2.4.0
+antlr4-python3-runtime==4.9.3
+plyfile==1.1.3
+moviepy==1.0.3
+imageio==2.37.4
+pycolmap==4.1.1
+trimesh==4.11.5

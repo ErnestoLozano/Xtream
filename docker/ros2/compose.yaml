@@ -1,0 +1,34 @@
+# docker compose -f docker/ros2/compose.yaml run --rm xtream ros2 launch xtream/ros2/xtream.launch.py \
+#     mode:=mono image:=/camera/image_raw out_dir:=/out frames_dir:=/out/frames
+# Host network and IPC: the node talks DDS with the host's ROS 2 graph (same ROS_DOMAIN_ID). Runs as your user
+# (XTREAM_UID / XTREAM_GID, default 1000), so what it writes in out/ is yours.
+name: xtream
+
+services:
+  xtream:
+    image: xtream-ros2
+    build:
+      context: ../..                          # the repository root
+      dockerfile: docker/ros2/Dockerfile
+    user: "${XTREAM_UID:-1000}:${XTREAM_GID:-1000}"
+    stop_signal: SIGINT                       # docker stop = Ctrl-C (ros2 launch, PID 1, ignores SIGTERM)
+    stop_grace_period: 10m                    # the node runs the frames it holds, then writes out/
+    network_mode: host
+    ipc: host
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    environment:
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
+    volumes:
+      - xtream-cache:/cache                   # DA3 / DA3-Metric / GeoCalib weights, downloaded on first use
+      - ${XTREAM_CONFIG:-./config}:/config:ro # calibration files (mono-inertial)
+      - ${XTREAM_OUT:-./out}:/out             # frames, est.txt, live.json
+    command: ros2 launch xtream/ros2/xtream.launch.py mode:=mono image:=/camera/image_raw out_dir:=/out frames_dir:=/out/frames
+
+volumes:
+  xtream-cache:
